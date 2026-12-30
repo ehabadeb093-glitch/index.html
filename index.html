@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبر ذكائك 🧠🏆</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tone.js for subtle sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            card: '#1e1b4b',
+                            accent: '#facc15',
+                            accentHover: '#eab308',
+                            purple: '#4c1d95',
+                        }
+                    },
+                    animation: {
+                        'bounce-in': 'bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards',
+                        'fade-in': 'fadeIn 0.4s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        bounceIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.8) translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top right, #312e81, #0f172a 60%, #1e1b4b);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(30, 27, 75, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(250, 204, 21, 0.18);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+        .option-btn {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn.selected {
+            background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+            color: #0f172a;
+            border-color: #fef08a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(250, 204, 21, 0.35);
+            font-weight: 800;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+            color: #0f172a;
+            box-shadow: 0 10px 25px rgba(250, 204, 21, 0.4);
+            transition: all 0.2s ease;
+        }
+        .gold-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 14px 30px rgba(250, 204, 21, 0.55);
+        }
+        .gold-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        .answer-correct {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            border-color: #6ee7b7 !important;
+            color: #ffffff !important;
+        }
+        .answer-wrong {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            border-color: #fca5a5 !important;
+            color: #ffffff !important;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #facc15; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6 relative">
+
+    <!-- Background Decorative Blobs -->
+    <div class="fixed top-10 right-10 w-64 h-64 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none animate-pulse-slow"></div>
+    <div class="fixed bottom-10 left-10 w-72 h-72 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl opacity-15 pointer-events-none animate-pulse-slow"></div>
+
+    <!-- Custom Toast / Message Box -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 border border-yellow-400/60 text-yellow-300 px-6 py-3 rounded-2xl shadow-2xl font-bold text-sm sm:text-base flex items-center gap-2 transition-all duration-300">
+        <span id="toast-icon">⚠️</span>
+        <span id="toast-msg">رسالة</span>
+    </div>
+
+    <!-- Install / Download Modal -->
+    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full animate-bounce-in relative border-yellow-400/40">
+            <button onclick="closeDownloadModal()" class="absolute top-4 left-4 text-slate-300 hover:text-yellow-400 text-2xl font-bold p-1 transition">✕</button>
+            <div class="text-center mb-5">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-yellow-400/20 border border-yellow-400/50 flex items-center justify-center text-3xl">📲</div>
+                <h3 class="text-2xl font-extrabold text-yellow-400">تحميل التطبيق</h3>
+                <p class="text-slate-300 text-sm mt-2">احفظ التطبيق على جهازك والعب في أي وقت حتى بدون إنترنت!</p>
+            </div>
+            <div class="space-y-3">
+                <button onclick="downloadAppFile()" class="w-full gold-btn py-3.5 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2">
+                    <span>⬇️</span>
+                    <span>تحميل التطبيق (index.html)</span>
+                </button>
+                <div id="pwa-install-container" class="hidden">
+                    <button id="pwa-install-btn" class="w-full bg-purple-600 hover:bg-purple-500 text-white py-3.5 rounded-2xl font-bold text-base flex items-center justify-center gap-2 transition border border-purple-400/40">
+                        <span>📱</span>
+                        <span>تثبيت كـ تطبيق على الشاشة</span>
+                    </button>
+                </div>
+                <div class="bg-slate-900/60 rounded-2xl p-3 text-xs text-slate-300 leading-relaxed border border-slate-700/60">
+                    <strong class="text-yellow-400 block mb-1">💡 نصيحة للهاتف:</strong>
+                    يمكنك أيضاً الضغط على قائمة المتصفح (⋮ أو زر المشاركة) ثم اختيار <strong>"إضافة إلى الشاشة الرئيسية"</strong>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="w-full max-w-2xl z-10 my-auto">
+
+        <!-- ==================== SCREEN 1: LOGIN ==================== -->
+        <section id="screen-login" class="glass-card rounded-3xl p-6 sm:p-10 animate-fade-in">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-amber-500 text-4xl shadow-lg shadow-yellow-500/30 mb-4">
+                    🏆
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">أهلاً بك يا بطل!</h1>
+                <p class="text-indigo-200 mt-2 text-sm sm:text-base font-medium">سجل اسمك لتبدأ رحلة التحدي واختبار الذكاء</p>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label for="first-name" class="block text-sm font-bold text-yellow-300 mb-2">اسم المستخدم</label>
+                    <input type="text" id="first-name" placeholder="اكتب اسمك هنا..." autocomplete="off"
+                        class="w-full bg-slate-900/70 border-2 border-indigo-500/40 focus:border-yellow-400 rounded-2xl px-4 py-3.5 text-white placeholder-slate-400 outline-none text-lg font-bold transition">
+                </div>
+                <div>
+                    <label for="last-name" class="block text-sm font-bold text-yellow-300 mb-2">اسم العائلة</label>
+                    <input type="text" id="last-name" placeholder="اكتب اسم العائلة هنا..." autocomplete="off"
+                        class="w-full bg-slate-900/70 border-2 border-indigo-500/40 focus:border-yellow-400 rounded-2xl px-4 py-3.5 text-white placeholder-slate-400 outline-none text-lg font-bold transition">
+                </div>
+
+                <!-- Continue Button (Hidden until both inputs have text) -->
+                <div id="login-btn-wrapper" class="pt-4 hidden">
+                    <button id="btn-continue" onclick="goToHome()"
+                        class="w-full gold-btn py-4 rounded-2xl font-black text-xl sm:text-2xl flex items-center justify-center gap-2 animate-bounce-in cursor-pointer">
+                        <span>كمل يا بطل</span>
+                        <span>🏆 🏆</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 2: HOME / SETTINGS ==================== -->
+        <section id="screen-home" class="hidden glass-card rounded-3xl p-5 sm:p-8 animate-fade-in relative">
+            <!-- Top Bar: Download App Button on Top Right (RTL: start) -->
+            <div class="flex items-center justify-between gap-3 mb-6">
+                <button onclick="openDownloadModal()"
+                    class="flex items-center gap-2 bg-purple-700/80 hover:bg-purple-600 border border-yellow-400/50 text-yellow-300 px-4 py-2.5 rounded-2xl font-bold text-sm shadow-lg transition active:scale-95">
+                    <span>⬇️</span>
+                    <span>تحميل التطبيق</span>
+                </button>
+                <div class="text-xs sm:text-sm font-bold text-indigo-200 bg-slate-900/60 px-3.5 py-2 rounded-2xl border border-indigo-500/30 truncate max-w-[50%]">
+                    👋 <span id="home-user-name">بطل</span>
+                </div>
+            </div>
+
+            <!-- Main Title -->
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-l from-yellow-300 via-yellow-400 to-amber-500 drop-shadow-sm">
+                    اختبر ذكائك 🧠🧠
+                </h2>
+                <p class="text-indigo-200 text-sm mt-2">اختر إعدادات الجولة التي تناسبك وانطلق!</p>
+            </div>
+
+            <div class="space-y-7">
+                <!-- Choice 1: Difficulty (Single Select) -->
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-yellow-300 mb-3 flex items-center gap-2">
+                        <span>⚡</span>
+                        <span>اختر مستوى الصعوبة</span>
+                        <span class="text-xs text-slate-400 font-normal">(خيار واحد)</span>
+                    </h3>
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                        <button type="button" data-diff="سهل" onclick="selectDifficulty('سهل', this)"
+                            class="diff-btn option-btn bg-slate-900/60 border-2 border-indigo-500/40 rounded-2xl py-3.5 px-2 text-center font-bold text-sm sm:text-base hover:border-yellow-400/70">
+                            🟢 سهل
+                        </button>
+                        <button type="button" data-diff="متوسط" onclick="selectDifficulty('متوسط', this)"
+                            class="diff-btn option-btn bg-slate-900/60 border-2 border-indigo-500/40 rounded-2xl py-3.5 px-2 text-center font-bold text-sm sm:text-base hover:border-yellow-400/70">
+                            🟡 متوسط
+                        </button>
+                        <button type="button" data-diff="صعب" onclick="selectDifficulty('صعب', this)"
+                            class="diff-btn option-btn bg-slate-900/60 border-2 border-indigo-500/40 rounded-2xl py-3.5 px-2 text-center font-bold text-sm sm:text-base hover:border-yellow-400/70">
+                            🔴 صعب
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Choice 2: Category (Multi Select) -->
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-yellow-300 mb-3 flex items-center gap-2">
+                        <span>📚</span>
+                        <span>اختر مجال الأسئلة</span>
+                        <span class="text-xs text-slate-400 font-normal">(يمكنك اختيار أكثر من خيار)</span>
+                    </h3>
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                        <button type="button" data-cat="ذكاء" onclick="toggleCategory('ذكاء', this)"
+                            class="cat-btn option-btn bg-slate-900/60 border-2 border-indigo-500/40 rounded-2xl py-3.5 px-2 text-center font-bold text-sm sm:text-base hover:border-yellow-400/70">
+                            ذكاء 🧠
+                        </button>
+                        <button type="button" data-cat="حول العالم" onclick="toggleCategory('حول العالم', this)"
+                            class="cat-btn option-btn bg-slate-900/60 border-2 border-indigo-500/40 rounded-2xl py-3.5 px-2 text-center font-bold text-sm sm:text-base hover:border-yellow-400/70">
+                            حول العالم 🌎
+                        </button>
+                        <button type="button" data-cat="كرة قدم" onclick="toggleCategory('كرة قدم', this)"
+                            class="cat-btn option-btn bg-slate-900/60 border-2 border-indigo-500/40 rounded-2xl py-3.5 px-2 text-center font-bold text-sm sm:text-base hover:border-yellow-400/70">
+                            كرة قدم ⚽
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Choice 3: Question Count (Single Select) -->
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-yellow-300 mb-3 flex items-center gap-2">
+                        <span>🔢</span>
+                        <span>اختر عدد الأسئلة</span>
+                        <span class="text-xs text-slate-400 font-normal">(خيار واحد)</span>
+                    </h3>
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                        <button type="button" data-count="20" onclick="selectCount(20, this)"
+                            class="count-btn option-btn bg-slate-900/60 border-2 border-indigo-500/40 rounded-2xl py-3.5 px-2 text-center font-bold text-sm sm:text-base hover:border-yellow-400/70">
+                            20 سؤال
+                        </button>
+                        <button type="button" data-count="25" onclick="selectCount(25, this)"
+                            class="count-btn option-btn bg-slate-900/60 border-2 border-indigo-500/40 rounded-2xl py-3.5 px-2 text-center font-bold text-sm sm:text-base hover:border-yellow-400/70">
+                            25 سؤال
+                        </button>
+                        <button type="button" data-count="50" onclick="selectCount(50, this)"
+                            class="count-btn option-btn bg-slate-900/60 border-2 border-indigo-500/40 rounded-2xl py-3.5 px-2 text-center font-bold text-sm sm:text-base hover:border-yellow-400/70">
+                            50 سؤال
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Start Button at the Bottom -->
+                <div class="pt-4">
+                    <button onclick="startQuiz()"
+                        class="w-full gold-btn py-4 rounded-2xl font-black text-xl sm:text-2xl flex items-center justify-center gap-2 cursor-pointer">
+                        <span>ابدا يا بطل</span>
+                        <span>🏆 🦸‍♀️</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 3: QUIZ ==================== -->
+        <section id="screen-quiz" class="hidden glass-card rounded-3xl p-5 sm:p-8 animate-fade-in">
+            <!-- Header Info -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-indigo-500/30">
+                <div class="flex items-center gap-2 text-sm sm:text-base font-bold text-white">
+                    <span class="bg-yellow-400 text-slate-900 px-2.5 py-0.5 rounded-xl text-xs font-black">البطل</span>
+                    <span id="quiz-user-name">اسم المستخدم</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="quiz-score-badge" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold">
+                        النقاط: 0
+                    </span>
+                    <button onclick="backToHome()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-xl transition">
+                        خروج
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress & Meta -->
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-indigo-200 mb-2">
+                <span id="question-counter">سؤال 1 من 20</span>
+                <div class="flex items-center gap-2">
+                    <span id="question-cat-badge" class="bg-purple-600/50 border border-purple-400/40 px-2.5 py-0.5 rounded-lg text-purple-200">ذكاء</span>
+                    <span id="question-diff-badge" class="bg-yellow-500/20 border border-yellow-400/40 px-2.5 py-0.5 rounded-lg text-yellow-300">سهل</span>
+                </div>
+            </div>
+            <div class="w-full h-3 bg-slate-900/80 rounded-full overflow-hidden mb-6 border border-indigo-500/20">
+                <div id="progress-bar" class="h-full bg-gradient-to-l from-yellow-300 to-amber-500 rounded-full transition-all duration-500" style="width: 5%"></div>
+            </div>
+
+            <!-- Question Text -->
+            <div class="bg-slate-900/55 border border-indigo-400/25 rounded-2xl p-5 sm:p-6 mb-5 min-h-[110px] flex items-center justify-center text-center">
+                <h3 id="question-text" class="text-xl sm:text-2xl font-extrabold text-white leading-relaxed">
+                    جاري تحميل السؤال...
+                </h3>
+            </div>
+
+            <!-- Answers Grid -->
+            <div id="answers-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Next Button -->
+            <div class="flex justify-center">
+                <button id="btn-next" onclick="nextQuestion()" disabled
+                    class="w-full sm:w-auto min-w-[200px] bg-slate-700 text-slate-400 py-3.5 px-8 rounded-2xl font-black text-lg transition-all cursor-not-allowed">
+                    التالي ⬅️
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 4: RESULT ==================== -->
+        <section id="screen-result" class="hidden glass-card rounded-3xl p-6 sm:p-10 text-center animate-bounce-in">
+            <div id="result-emoji" class="text-6xl sm:text-7xl mb-4">🏆</div>
+            <h2 id="result-title" class="text-3xl sm:text-4xl font-black text-yellow-400 mb-2">أحسنت يا بطل!</h2>
+            <p id="result-user-msg" class="text-lg sm:text-xl font-bold text-white mb-6">رائع يا محمد أحمد</p>
+
+            <!-- Score Card -->
+            <div class="bg-slate-900/70 border border-yellow-400/30 rounded-3xl p-6 max-w-sm mx-auto mb-6">
+                <div class="text-indigo-200 text-sm font-bold mb-1">النتيجة النهائية</div>
+                <div id="result-score-text" class="text-4xl sm:text-5xl font-black text-white my-2">18 / 20</div>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden my-3">
+                    <div id="result-bar" class="h-full bg-gradient-to-l from-yellow-300 to-emerald-400 rounded-full transition-all duration-700" style="width: 90%"></div>
+                </div>
+                <div class="flex items-center justify-between text-sm font-bold">
+                    <span id="result-percent" class="text-yellow-300">90%</span>
+                    <span id="result-rank" class="bg-purple-600/60 text-purple-100 px-3 py-0.5 rounded-xl">بطل خارق 🦸‍♂️</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="startQuiz()"
+                    class="flex-1 gold-btn py-3.5 px-6 rounded-2xl font-black text-lg flex items-center justify-center gap-2">
+                    <span>🔄</span>
+                    <span>جولة جديدة (أسئلة مختلفة)</span>
+                </button>
+                <button onclick="backToHome()"
+                    class="flex-1 bg-indigo-800/80 hover:bg-indigo-700 border border-indigo-400/40 text-white py-3.5 px-6 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 transition">
+                    <span>⚙️</span>
+                    <span>تغيير الإعدادات</span>
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        /* ==================== SOUND EFFECTS (Tone.js) ==================== */
+        let audioInitialized = false;
+        function playSound(type) {
+            try {
+                if (!window.Tone) return;
+                if (!audioInitialized) {
+                    Tone.start();
+                    audioInitialized = true;
+                }
+                const synth = new Tone.Synth().toDestination();
+                synth.volume.value = -10;
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("E5", "16n"), 90);
+                    setTimeout(() => synth.triggerAttackRelease("G5", "8n"), 180);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("A2", "8n");
+                    setTimeout(() => synth.triggerAttackRelease("F2", "8n"), 120);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("G4", "32n");
+                }
+            } catch (e) {
+                // Fail silently if audio context blocked
+            }
+        }
+
+        /* ==================== HUGE QUESTION BANK (165 Unique Questions) ==================== */
+        // Fields: c = category ("ذكاء" | "حول العالم" | "كرة قدم"), d = difficulty ("سهل" | "متوسط" | "صعب"), q = question, o = options [4], a = correct index (0-3)
+        const QUESTION_BANK = [
+            // --- ذكاء | سهل (22 سؤال) ---
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي يمشي ويقف وليس له أرجل؟", o:["الساعة","الظل","السحابة","القمر"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي تملكه ويستخدمه الآخرون أكثر منك؟", o:["اسمك","هاتفك","مفتاحك","حقيبتك"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي كلما أخذت منه كبر؟", o:["الحفرة","الكرة","الشجرة","النهر"], a:0},
+            {c:"ذكاء", d:"سهل", q:"كم عدد شهور السنة التي تحتوي على 28 يوماً؟", o:["12 شهراً","شهر واحد","6 أشهر","4 أشهر"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي له أسنان ولا يعض؟", o:["المشط","الأسد","الساعة","الباب"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي يكتب ولا يقرأ؟", o:["القلم","الكتاب","الدفتر","الهاتف"], a:0},
+            {c:"ذكاء", d:"سهل", q:"إذا كان معك 3 تفاحات وأخذت منها 2، كم تفاحة معك؟", o:["تفاحتان","تفاحة واحدة","3 تفاحات","صفر"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي يخترق الزجاج ولا يكسره؟", o:["الضوء","الماء","الحجر","الورق"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي كلما زاد نقص؟", o:["العمر","المال","الطول","العلم"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي له عين واحدة ولا يرى؟", o:["الإبرة","السمكة","الكاميرا","النملة"], a:0},
+            {c:"ذكاء", d:"سهل", q:"أي الأعداد التالية يكمل السلسلة: 2، 4، 6، 8، ...؟", o:["10","9","12","11"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي يقرصك ولا تراه؟", o:["الجوع","النمل","البرد","النوم"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي يطير بلا أجنحة ويبكي بلا عيون؟", o:["السحاب","الطائرة","العصفور","الرياح"], a:0},
+            {c:"ذكاء", d:"سهل", q:"كم ضلعاً في المثلث الواحد؟", o:["3","4","5","6"], a:0},
+            {c:"ذكاء", d:"سهل", q:"إذا سبقت المتسابق في المركز الثاني، ما هو مركزك الآن؟", o:["الثاني","الأول","الثالث","الرابع"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي يوجد في وسط باريس؟", o:["حرف الراء","برج إيفل","نهر السين","القمر"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي يسمع بلا أذن ويتكلم بلا لسان؟", o:["الهاتف","الراديو","التلفاز","الكتاب"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو نصف العدد 50 مضافاً إليه 10؟", o:["35","30","25","40"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي نأكل منه وهو لا يؤكل؟", o:["الطبق","التفاح","الخبز","الملح"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي يلبسه الناس ولا يرتديه صانعه؟", o:["الكفن","التاج","الحذاء","الخاتم"], a:0},
+            {c:"ذكاء", d:"سهل", q:"ما هو الشيء الذي ينبض بلا قلب؟", o:["الساعة","الأرض","البحر","النار"], a:0},
+            {c:"ذكاء", d:"سهل", q:"كم عدد أرجل 3 قطط؟", o:["12","9","6","15"], a:0},
+
+            // --- ذكاء | متوسط (20 سؤال) ---
+            {c:"ذكاء", d:"متوسط", q:"ما هو العدد الذي يكمل المتتالية: 1، 1، 2، 3، 5، 8، ...؟", o:["13","11","12","15"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"أب وأمه عندهم 6 بنات، ولكل بنت أخ واحد، كم عدد أفراد الأسرة؟", o:["9","14","8","12"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو الشيء الذي يتحرك حولك طوال الوقت لكنك لا تراه؟", o:["الهواء","الضوء","الزمن","الصوت"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"إذا كان اليوم هو الثلاثاء، فبعد 7 أيام ما هو اليوم؟", o:["الثلاثاء","الأربعاء","الاثنين","الخميس"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو العدد الذي إذا ضربته في نفسه ثم أضفت إليه 5 أصبح 30؟", o:["5","4","6","7"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو الشيء الذي يُرمى إذا احتجت إليه ويُجمع إذا استغنيت عنه؟", o:["شبكة الصيد","الكرة","السهم","الكتاب"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"كم مرة يتطابق عقربا الساعة خلال 12 ساعة؟", o:["11 مرة","12 مرة","10 مرات","24 مرة"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"أي الأرقام يكمل السلسلة: 3، 6، 12، 24، ...؟", o:["48","36","40","50"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو الشيء الذي يتكلم جميع لغات العالم؟", o:["صدى الصوت","الترجمة","الإنترنت","الراديو"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"أيهما أثقل: كيلو من الحديد أم كيلو من القطن؟", o:["متساويان","الحديد","القطن","يعتمد على الحجم"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو العدد التالي في السلسلة: 1، 4، 9، 16، ...؟", o:["25","20","24","36"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو الشيء الذي له 4 أرجل ومع ذلك لا يستطيع المشي؟", o:["الكرسي","السلحفاة","الجسر","الحصان"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"رجل ولد في عام 1990 ومات في عام 1990 ومع ذلك عاش 70 عاماً، كيف؟", o:["رقم الغرفة 1990","خطأ في الحساب","ولد قبل الميلاد","سافر بالزمن"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو الشيء الذي كلما كثر لدينا غلا، وكلما قل رخص؟", o:["العقل","الذهب","الماء","الطعام"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"إذا كانت 5 آلات تصنع 5 قطع في 5 دقائق، فكم دقيقة تحتاج 100 آلة لصنع 100 قطعة؟", o:["5 دقائق","100 دقيقة","20 دقيقة","50 دقيقة"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو الشيء الذي لا يبتل حتى لو دخل الماء؟", o:["الضوء","الزجاج","الورق","الرمل"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو العدد الذي يقبل القسمة على 2 و3 و4 و5 و6 ويكون الباقي 1؟", o:["61","31","41","51"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"أخت خالك وليست خالتك، فمن تكون؟", o:["أمك","عمتك","جدتك","أختك"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو الشيء الذي له رقبة وليس له رأس؟", o:["الزجاجة","القميص","الشجرة","المبنى"], a:0},
+            {c:"ذكاء", d:"متوسط", q:"ما هو العدد الذي إذا قسمته على 0.5 ثم أضفت 10 يكون الناتج 30؟", o:["10","20","5","15"], a:0},
+
+            // --- ذكاء | صعب (18 سؤال) ---
+            {c:"ذكاء", d:"صعب", q:"ما هو الرقم المفقود في السلسلة: 2، 6، 12، 20، 30، ...؟", o:["42","40","38","44"], a:0},
+            {c:"ذكاء", d:"صعب", q:"إذا كان معك 8 كرات متطابقة وإحداها أثقل، ما هو أقل عدد من الوزن بميزان ذي كفتين لإيجادها؟", o:["مرتان","3 مرات","4 مرات","مرة واحدة"], a:0},
+            {c:"ذكاء", d:"صعب", q:"ما هو أصغر عدد أولي؟", o:["2","1","3","0"], a:0},
+            {c:"ذكاء", d:"صعب", q:"إذا كان أمس الغد هو الخميس، فما هو اليوم؟", o:["الخميس","الأربعاء","الجمعة","الثلاثاء"], a:0},
+            {c:"ذكاء", d:"صعب", q:"كم عدد المربعات في لوحة الشطرنج (8×8)؟", o:["204","64","128","100"], a:0},
+            {c:"ذكاء", d:"صعب", q:"ما هو الرقم التالي: 10، 11، 13، 16، 20، ...؟", o:["25","24","26","23"], a:0},
+            {c:"ذكاء", d:"صعب", q:"ثلاثة أرقام متتالية مجموعها 333، ما هو أكبرها؟", o:["112","111","110","113"], a:0},
+            {c:"ذكاء", d:"صعب", q:"ما هو العدد الذي نصفه يساوي ربعه مضافاً إليه 10؟", o:["40","20","30","60"], a:0},
+            {c:"ذكاء", d:"صعب", q:"إذا كانت الساعة الآن 3:15، فكم الزاوية بين عقربي الساعة والدقائق؟", o:["7.5 درجة","0 درجة","15 درجة","30 درجة"], a:0},
+            {c:"ذكاء", d:"صعب", q:"ما هو الشيء الذي يمر فوق الماء ولا يبتل، ويمر على النار ولا يحترق؟", o:["الظل","الدخان","الهواء","الطيف"], a:0},
+            {c:"ذكاء", d:"صعب", q:"ما هو العدد التالي في المتتالية: 3، 5، 9، 17، 33، ...؟", o:["65","64","66","63"], a:0},
+            {c:"ذكاء", d:"صعب", q:"مضرب وكرة تكلفتهما معاً 110 جنيهات، المضرب أغلى من الكرة بـ 100 جنيه، كم ثمن الكرة؟", o:["5 جنيهات","10 جنيهات","15 جنيهاً","20 جنيهاً"], a:0},
+            {c:"ذكاء", d:"صعب", q:"ما هو الرقم الذي يكمل النمط: 4، 7، 13، 25، 49، ...؟", o:["97","98","95","96"], a:0},
+            {c:"ذكاء", d:"صعب", q:"كم عدد المرات التي يُكتب فيها الرقم 9 بين الأعداد من 1 إلى 100؟", o:["20","19","10","11"], a:0},
+            {c:"ذكاء", d:"صعب", q:"إذا كان 2 + 3 = 10، و 7 + 2 = 63، و 6 + 5 = 66، فكم يساوي 8 + 4؟", o:["96","92","88","104"], a:0},
+            {c:"ذكاء", d:"صعب", q:"أيهما يظهر أكثر عند رمي حجر نرد مرتين: مجموع 7 أم مجموع 12؟", o:["مجموع 7","مجموع 12","متساويان","لا يمكن التحديد"], a:0},
+            {c:"ذكاء", d:"صعب", q:"ما هو العدد الذي إذا عكست أرقامه زاد بمقدار 27 ومجموع أرقامه 9؟", o:["36","27","45","18"], a:0},
+            {c:"ذكاء", d:"صعب", q:"في سباق، تجاوزت المتسابق الأخير، فما هو موقعك؟", o:["غير ممكن تجاوز الأخير","قبل الأخير","الأخير","الأول"], a:0},
+
+            // --- حول العالم | سهل (22 سؤال) ---
+            {c:"حول العالم", d:"سهل", q:"ما هي عاصمة مصر؟", o:["القاهرة","الإسكندرية","أسوان","الأقصر"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي عاصمة فرنسا؟", o:["باريس","لندن","روما","مدريد"], a:0},
+            {c:"حول العالم", d:"سهل", q:"في أي دولة توجد الأهرامات الشهيرة بالجيزة؟", o:["مصر","السودان","الأردن","العراق"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي أكبر قارة في العالم من حيث المساحة؟", o:["آسيا","أفريقيا","أوروبا","أمريكا الشمالية"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي عاصمة المملكة العربية السعودية؟", o:["الرياض","جدة","الدمام","مكة المكرمة"], a:0},
+            {c:"حول العالم", d:"سهل", q:"في أي بلد يقع برج إيفل؟", o:["فرنسا","إيطاليا","إسبانيا","ألمانيا"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي عاصمة اليابان؟", o:["طوكيو","بكين","سيول","بانكوك"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هو أكبر محيط في العالم؟", o:["المحيط الهادئ","المحيط الأطلسي","المحيط الهندي","المحيط المتجمد"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي العملة الرسمية في الولايات المتحدة الأمريكية؟", o:["الدولار","اليورو","الجنيه الإسترليني","الين"], a:0},
+            {c:"حول العالم", d:"سهل", q:"في أي قارة تقع دولة البرازيل؟", o:["أمريكا الجنوبية","أمريكا الشمالية","أوروبا","أفريقيا"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي عاصمة إيطاليا؟", o:["روما","ميلانو","فينيسيا","نابولي"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي الدولة المشهورة بصناعة الساعات والشوكولاتة؟", o:["سويسرا","السويد","النرويج","الدنمارك"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هو الحيوان الذي يُعرف بلقب سفينة الصحراء؟", o:["الجمل","الحصان","الزرافة","الفيل"], a:0},
+            {c:"حول العالم", d:"سهل", q:"في أي دولة تقع مدينة دبي؟", o:["الإمارات","قطر","الكويت","البحرين"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي عاصمة المملكة المتحدة (بريطانيا)؟", o:["لندن","مانشستر","ليفربول","دبلن"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هو أطول نهر في العالم؟", o:["نهر النيل","نهر المسيسيبي","نهر دجلة","نهر الفرات"], a:0},
+            {c:"حول العالم", d:"سهل", q:"في أي قارة تقع دولة أستراليا؟", o:["أستراليا (أوقيانوسيا)","آسيا","أفريقيا","أوروبا"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي عاصمة إسبانيا؟", o:["مدريد","برشلونة","إشبيلية","فالنسيا"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي الدولة التي يمر فيها سور الصين العظيم؟", o:["الصين","اليابان","الهند","روسيا"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي عاصمة المغرب؟", o:["الرباط","الدار البيضاء","مراكش","فاس"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هو اللون الأساسي في علم اليابان بجانب الأبيض؟", o:["الأحمر","الأزرق","الأخضر","الأصفر"], a:0},
+            {c:"حول العالم", d:"سهل", q:"ما هي عاصمة ألمانيا؟", o:["برلين","ميونخ","فرانكفورت","هامبورغ"], a:0},
+
+            // --- حول العالم | متوسط (20 سؤال) ---
+            {c:"حول العالم", d:"متوسط", q:"ما هي أكبر دولة في العالم من حيث المساحة؟", o:["روسيا","كندا","الصين","الولايات المتحدة"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي عاصمة كندا؟", o:["أوتاوا","تورونتو","مونتريال","فانكوفر"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"في أي دولة يقع تاج محل؟", o:["الهند","باكستان","إيران","تركيا"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي أعمق نقطة في محيطات العالم؟", o:["خندق ماريانا","خندق بورتوريكو","خندق جاوة","بحر العرب"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي عاصمة أستراليا؟", o:["كانبرا","سيدني","ملبورن","بريسبان"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هو المضيق الذي يفصل بين أوروبا وأفريقيا؟", o:["مضيق جبل طارق","مضيق هرمز","مضيق البوسفور","مضيق باب المندب"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي عاصمة تركيا؟", o:["أنقرة","إسطنبول","إزمير","أنطاليا"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي الدولة التي تُعرف باسم أرض الشمس المشرقة؟", o:["اليابان","كوريا الجنوبية","تايلاند","الصين"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"كم عدد القارات في العالم؟", o:["7","6","5","8"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي عاصمة الأرجنتين؟", o:["بوينس آيرس","سانتياغو","ليما","بوغوتا"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هو أعلى جبل في العالم؟", o:["إيفرست","كليمنجارو","ألب","فوجي"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي اللغة الرسمية في البرازيل؟", o:["البرتغالية","الإسبانية","الإنجليزية","الفرنسية"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"في أي دولة تقع مدينة البتراء الأثرية؟", o:["الأردن","مصر","سوريا","لبنان"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي عاصمة جنوب أفريقيا التشريعية؟", o:["كيب تاون","جوهانسبرغ","القاهرة","نيروبي"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي الدولة التي تمتلك أكبر عدد من الجزر في العالم؟", o:["السويد","إندونيسيا","اليابان","الفلبين"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي عملة اليابان الرسمية؟", o:["الين","اليوان","الوون","الروبية"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي عاصمة كوريا الجنوبية؟", o:["سيول","بيونغ يانغ","طوكيو","مانيلا"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"في أي قارة تقع سلسلة جبال الأنديز؟", o:["أمريكا الجنوبية","آسيا","أوروبا","أفريقيا"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هي عاصمة هولندا؟", o:["أمستردام","روتردام","لاهاي","بروكسل"], a:0},
+            {c:"حول العالم", d:"متوسط", q:"ما هو البحر الذي يقع بين الأردن وفلسطين ويُعرف بملوحته الشديدة؟", o:["البحر الميت","البحر الأحمر","البحر المتوسط","البحر الأسود"], a:0},
+
+            // --- حول العالم | صعب (18 سؤال) ---
+            {c:"حول العالم", d:"صعب", q:"ما هي عاصمة كازاخستان؟", o:["أستانا","ألماتي","طشقند","باكو"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي أصغر دولة في العالم من حيث المساحة؟", o:["الفاتيكان","موناكو","ناورو","سان مارينو"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هو المضيق الذي يربط بين البحر الأسود وبحر مرمرة؟", o:["مضيق البوسفور","مضيق الدردنيل","مضيق هرمز","مضيق ماجلان"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي الدولة التي لا تملك أي أنهار طبيعية دائمة؟", o:["السعودية","مصر","البرازيل","فرنسا"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي عاصمة آيسلندا؟", o:["ريكيافيك","أوسلو","هلسنكي","كوبنهاغن"], a:0},
+            {c:"حول العالم", d:"صعب", q:"في أي دولة تقع صحراء أتاكاما الأكثر جفافاً في العالم؟", o:["تشيلي","بيرو","المكسيك","ناميبيا"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي عاصمة ميانمار؟", o:["نايبيداو","يانغون","دكا","هانوي"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هو الخط الوهمي الذي يقسم الكرة الأرضية إلى شرقي وغربي؟", o:["خط غرينتش","خط الاستواء","مدار السرطان","مدار الجدي"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي الدولة الوحيدة في العالم التي علمها غير مستطيل؟", o:["نيبال","سويسرا","بوتان","الفاتيكان"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي عاصمة سريلانكا التشريعية؟", o:["سري جاياواردنابورا كوتي","كولومبو","كاندى","مالي"], a:0},
+            {c:"حول العالم", d:"صعب", q:"أي دولة تمتد عبر 11 منطقة زمنية؟", o:["روسيا","الصين","الولايات المتحدة","كندا"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي عاصمة إثيوبيا؟", o:["أديس أبابا","أسمرا","الخرطوم","نيروبي"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هو أكبر بحر داخلي مغلق في العالم؟", o:["بحر قزوين","البحر الميت","البحر الأسود","بحر آرال"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي عاصمة نيوزيلندا؟", o:["ويلينغتون","أوكلاند","كرايستشيرش","سيدني"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي الدولة التي تقع في قارتي أوروبا وآسيا وتُعرف باسم إسطنبول كأكبر مدنها؟", o:["تركيا","روسيا","اليونان","أذربيجان"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هو النهر الذي يمر عبر أكبر عدد من الدول في العالم؟", o:["نهر الدانوب","نهر النيل","نهر الأمازون","نهر الراين"], a:0},
+            {c:"حول العالم", d:"صعب", q:"ما هي عاصمة فنلندا؟", o:["هلسنكي","ستوكهولم","أوسلو","تالين"], a:0},
+            {c:"حول العالم", d:"صعب", q:"في أي دولة توجد مدينة تيمبكتو التاريخية؟", o:["مالي","النيجر","تشاد","الجزائر"], a:0},
+
+            // --- كرة قدم | سهل (15 سؤال) ---
+            {c:"كرة قدم", d:"سهل", q:"كم عدد لاعبي كل فريق داخل أرض الملعب في كرة القدم؟", o:["11 لاعباً","10 لاعبين","12 لاعباً","9 لاعبين"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"كم مدة شوطي المباراة الرسمية في كرة القدم؟", o:["90 دقيقة","60 دقيقة","80 دقيقة","100 دقيقة"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"أي منتخب فاز بكأس العالم 2022 في قطر؟", o:["الأرجنتين","فرنسا","البرازيل","كرواتيا"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"ما هي الدولة الأكثر فوزاً ببطولة كأس العالم؟", o:["البرازيل","ألمانيا","إيطاليا","الأرجنتين"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"في أي نادٍ إنجليزي يلعب النجم المصري محمد صلاح؟", o:["ليفربول","مانشستر سيتي","أرسنال","تشيلسي"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"ما هو اللون الذي يدل على طرد اللاعب في كرة القدم؟", o:["البطاقة الحمراء","البطاقة الصفراء","البطاقة الخضراء","البطاقة الزرقاء"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"أي نادٍ يحمل الرقم القياسي في الفوز بدوري أبطال أوروبا؟", o:["ريال مدريد","برشلونة","ميلان","بايرن ميونخ"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"ما هو اللقب الذي يُطلق على المنتخب المصري؟", o:["الفراعنة","أسود الأطلس","محاربي الصحراء","النسور"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"كم عدد اللاعبين الذين يمكنهم لمس الكرة باليد داخل منطقة الجزاء؟", o:["حارس المرمى فقط","لاعبا الدفاع","كل اللاعبين","لا أحد"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"من هو اللاعب الملقب بالبرغوث؟", o:["ليونيل ميسي","كريستيانو رونالدو","نيمار","مبابي"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"أين أُقيمت بطولة كأس العالم 2018؟", o:["روسيا","البرازيل","ألمانيا","فرنسا"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"ما هو اسم الملعب الشهير لنادي برشلونة الإسباني؟", o:["كامب نو","سانتياغو برنابيو","أولد ترافورد","أنفيلد"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"كم عدد النقاط التي يحصل عليها الفريق الفائز في المباراة بالدوري؟", o:["3 نقاط","نقطتان","نقطة واحدة","4 نقاط"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"ما هي جنسية اللاعب كريستيانو رونالدو؟", o:["برتغالي","إسباني","برازيلي","أرجنتيني"], a:0},
+            {c:"كرة قدم", d:"سهل", q:"ما هي جنسية النجم كيليان مبابي؟", o:["فرنسي","بلجيكي","إيطالي","ألماني"], a:0},
+
+            // --- كرة قدم | متوسط (15 سؤال) ---
+            {c:"كرة قدم", d:"متوسط", q:"أي منتخب عربي وصل إلى نصف نهائي كأس العالم 2022؟", o:["المغرب","مصر","تونس","السعودية"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"في أي عام أُقيمت أول بطولة لكأس العالم لكرة القدم؟", o:["1930","1924","1934","1950"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"من هو الهداف التاريخي لبطولة دوري أبطال أوروبا؟", o:["كريستيانو رونالدو","ليونيل ميسي","روبرت ليفاندوفسكي","كريم بنزيما"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"أي دولة استضافت أول نسخة من كأس العالم 1930؟", o:["أوروغواي","البرازيل","إيطاليا","فرنسا"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"كم عدد الكرات الذهبية التي فاز بها ليونيل ميسي حتى عام 2023؟", o:["8 كرات","7 كرات","6 كرات","5 كرات"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"ما هو النادي المصري الملقب بالشياطين الحمر؟", o:["الأهلي","الزمالك","الإسماعيلي","بيراميدز"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"من هو المدرب الذي قاد ريال مدريد للفوز بـ 3 بطولات دوري أبطال أوروبا متتالية؟", o:["زين الدين زيدان","كارلو أنشيلوتي","جوزيه مورينيو","بيب غوارديولا"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"أي لاعب فاز بجائزة هداف كأس العالم 2022؟", o:["كيليان مبابي","ليونيل ميسي","جوليان ألفاريز","أوليفييه جيرو"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"ما هو النادي الإيطالي الملقب بالسيدة العجوز؟", o:["يوفنتوس","ميلان","إنتر ميلان","روما"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"في أي عام فاز منتخب مصر بكأس الأمم الأفريقية الثالثة على التوالي بعد 2006 و2008؟", o:["2010","2012","2004","2017"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"كم مسافة ركلة الجزاء عن خط المرمى؟", o:["11 متراً","9 أمتار","12 متراً","10 أمتار"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"من هو الحارس الذي فاز بالكرة الذهبية الوحيدة في تاريخ حراس المرمى؟", o:["ليف ياشين","بوفون","كاسياس","نوير"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"أي نادٍ فاز بدوري أبطال أوروبا 2023 لأول مرة في تاريخه؟", o:["مانشستر سيتي","إنتر ميلان","باريس سان جيرمان","تشيلسي"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"ما هي الدولة التي فازت بأول بطولة أمم أفريقيا عام 1957؟", o:["مصر","السودان","إثيوبيا","غانا"], a:0},
+            {c:"كرة قدم", d:"متوسط", q:"ما هو اسم الملعب الشهير لنادي مانشستر يونايتد؟", o:["أولد ترافورد","الاتحاد","أنفيلد","ستامفورد بريدج"], a:0},
+
+            // --- كرة قدم | صعب (15 سؤال) ---
+            {c:"كرة قدم", d:"صعب", q:"من هو الهداف التاريخي لبطولة كأس العالم برصيد 16 هدفاً؟", o:["ميروسلاف كلوزه","رونالدو البرازيلي","جيرد مولر","ليونيل ميسي"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"أي منتخب خسر نهائي كأس العالم 3 مرات دون أن يفوز باللقب أبداً؟", o:["هولندا","كرواتيا","المجر","السويد"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"من هو اللاعب الوحيد الذي فاز بدوري أبطال أوروبا مع 3 أندية مختلفة؟", o:["كلارنس سيدورف","كريستيانو رونالدو","زلاتان إبراهيموفيتش","أندريا بيرلو"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"من هو أول لاعب أفريقي يفوز بجائزة الكرة الذهبية عام 1995؟", o:["جورج ويا","صامويل إيتو","ديدييه دروغبا","ساديو ماني"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"كم هدفاً سجل الأسطورة بيليه في نهائيات كأس العالم؟", o:["12 هدفاً","10 أهداف","14 هدفاً","15 هدفاً"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"أي مدرب قاد منتخب اليونان لتحقيق معجزة الفوز بيورو 2004؟", o:["أوتو ريهاغل","فرناندو سانتوس","فابيو كابيلو","أوتمار هيتسفيلد"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"من هو اللاعب الذي سجل أسرع هدف في تاريخ نهائيات كأس العالم (بعد 11 ثانية)؟", o:["هاكان شوكور","واين روني","كلينت ديمبسي","إيميل فورسبيرغ"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"أي نادٍ إنجليزي فاز بالدوري الإنجليزي الممتاز موسم 2015-2016 كمعجزة تاريخية؟", o:["ليستر سيتي","أستون فيلا","توتنهام","إيفرتون"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"في أي عام تم تطبيق نظام البطاقات الصفراء والحمراء لأول مرة في كأس العالم؟", o:["1970","1966","1974","1962"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"من هو المدرب الوحيد الذي فاز بكأس العالم كـ لاعب ومدرب مع ألمانيا؟", o:["فرانز بيكنباور","ديدييه ديشامب","ماريو زاغالو","كارلو أنشيلوتي"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"ما هو النادي الذي فاز بأكبر عدد من ألقاب الدوري الأوروبي (اليوروباليغ)؟", o:["إشبيلية","ليفربول","إنتر ميلان","يوفنتوس"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"من هو اللاعب الذي سجل هدفاً باليد الشهير بـ (يد الله) في كأس العالم 1986؟", o:["دييغو مارادونا","بيليه","روماريو","غابرييل باتيستوتا"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"أي حارس مرمى حافظ على نظافة شباكه في أكبر عدد من المباريات الدولية (رقم قياسي)؟", o:["إيكر كاسياس","بوفون","بيتر تشيك","فان دير سار"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"كم عدد التبديلات المسموح بها في الوقت الأصلي حسب قانون الفيفا الحديث؟", o:["5 تبديلات","3 تبديلات","4 تبديلات","6 تبديلات"], a:0},
+            {c:"كرة قدم", d:"صعب", q:"في أي مدينة أُقيم نهائي دوري أبطال أوروبا 2005 الشهير (معجزة إسطنبول)؟", o:["إسطنبول","أثينا","روما","لندن"], a:0}
+        ];
+
+        /* ==================== APP STATE ==================== */
+        let userFirstName = '';
+        let userLastName = '';
+        let selectedDifficulty = null;
+        let selectedCategories = new Set(); // "ذكاء", "حول العالم", "كرة قدم"
+        let selectedCount = null;
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answeredCurrent = false;
+        let deferredInstallPrompt = null;
+
+        /* ==================== PWA INSTALL HOOK ==================== */
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const pwaContainer = document.getElementById('pwa-install-container');
+            if (pwaContainer) pwaContainer.classList.remove('hidden');
+        });
+
+        document.getElementById('pwa-install-btn')?.addEventListener('click', async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast('تم تثبيت التطبيق بنجاح! 🎉', '✅');
+                }
+                deferredInstallPrompt = null;
+                closeDownloadModal();
+            }
+        });
+
+        /* ==================== UTILITY FUNCTIONS ==================== */
+        function showToast(msg, icon = '⚠️') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function switchScreen(screenId) {
+            ['screen-login', 'screen-home', 'screen-quiz', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        /* ==================== SCREEN 1: LOGIN LOGIC ==================== */
+        const firstNameInput = document.getElementById('first-name');
+        const lastNameInput = document.getElementById('last-name');
+        const loginBtnWrapper = document.getElementById('login-btn-wrapper');
+
+        function checkLoginInputs() {
+            const f = firstNameInput.value.trim();
+            const l = lastNameInput.value.trim();
+            if (f.length > 0 && l.length > 0) {
+                loginBtnWrapper.classList.remove('hidden');
+            } else {
+                loginBtnWrapper.classList.add('hidden');
+            }
+        }
+        firstNameInput.addEventListener('input', checkLoginInputs);
+        lastNameInput.addEventListener('input', checkLoginInputs);
+
+        function goToHome() {
+            userFirstName = firstNameInput.value.trim();
+            userLastName = lastNameInput.value.trim();
+            if (!userFirstName || !userLastName) {
+                showToast('من فضلك اكتب اسم المستخدم واسم العائلة أولاً');
+                return;
+            }
+            playSound('click');
+            document.getElementById('home-user-name').textContent = `${userFirstName} ${userLastName}`;
+            switchScreen('screen-home');
+        }
+
+        /* ==================== SCREEN 2: HOME & DOWNLOAD ==================== */
+        function openDownloadModal() {
+            playSound('click');
+            const modal = document.getElementById('download-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDownloadModal() {
+            const modal = document.getElementById('download-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function downloadAppFile() {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('بدأ تحميل التطبيق (index.html) على جهازك! 🎉', '⬇️');
+                closeDownloadModal();
+            } catch (e) {
+                showToast('تعذر التحميل المباشر، يمكنك حفظ الصفحة من المتصفح.', 'ℹ️');
+            }
+        }
+
+        function selectDifficulty(diff, btn) {
+            playSound('click');
+            selectedDifficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function toggleCategory(cat, btn) {
+            playSound('click');
+            if (selectedCategories.has(cat)) {
+                selectedCategories.delete(cat);
+                btn.classList.remove('selected');
+            } else {
+                selectedCategories.add(cat);
+                btn.classList.add('selected');
+            }
+        }
+
+        function selectCount(count, btn) {
+            playSound('click');
+            selectedCount = count;
+            document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function backToHome() {
+            playSound('click');
+            switchScreen('screen-home');
+        }
+
+        /* ==================== SCREEN 3: QUIZ LOGIC ==================== */
+        function buildQuestionSet() {
+            let primaryPool = QUESTION_BANK.filter(item =>
+                selectedCategories.has(item.c) && item.d === selectedDifficulty
+            );
+            primaryPool = shuffleArray(primaryPool);
+
+            let finalSet = [...primaryPool];
+
+            if (finalSet.length < selectedCount) {
+                let secondaryPool = QUESTION_BANK.filter(item =>
+                    selectedCategories.has(item.c) && item.d !== selectedDifficulty
+                );
+                secondaryPool = shuffleArray(secondaryPool);
+                finalSet = finalSet.concat(secondaryPool);
+            }
+
+            if (finalSet.length < selectedCount) {
+                const usedQuestions = new Set(finalSet.map(x => x.q));
+                let fallbackPool = QUESTION_BANK.filter(item => !usedQuestions.has(item.q));
+                fallbackPool = shuffleArray(fallbackPool);
+                finalSet = finalSet.concat(fallbackPool);
+            }
+
+            return shuffleArray(finalSet.slice(0, selectedCount));
+        }
+
+        function startQuiz() {
+            if (!selectedDifficulty) {
+                showToast('من فضلك اختر مستوى الصعوبة (سهل / متوسط / صعب)');
+                return;
+            }
+            if (selectedCategories.size === 0) {
+                showToast('من فضلك اختر مجال الأسئلة (ذكاء / حول العالم / كرة قدم)');
+                return;
+            }
+            if (!selectedCount) {
+                showToast('من فضلك اختر عدد الأسئلة (20 / 25 / 50)');
+                return;
+            }
+
+            playSound('click');
+            currentQuestions = buildQuestionSet();
+            currentIndex = 0;
+            score = 0;
+
+            document.getElementById('quiz-user-name').textContent = `${userFirstName} ${userLastName}`;
+            updateScoreBadge();
+            switchScreen('screen-quiz');
+            renderQuestion();
+        }
+
+        function updateScoreBadge() {
+            document.getElementById('quiz-score-badge').textContent = `النقاط: ${score}`;
+        }
+
+        function renderQuestion() {
+            answeredCurrent = false;
+            const qObj = currentQuestions[currentIndex];
+            const total = currentQuestions.length;
+
+            document.getElementById('question-counter').textContent = `سؤال ${currentIndex + 1} من ${total}`;
+            let catLabel = 'ذكاء 🧠';
+            if (qObj.c === 'حول العالم') catLabel = 'حول العالم 🌎';
+            else if (qObj.c === 'كرة قدم') catLabel = 'كرة قدم ⚽';
+            document.getElementById('question-cat-badge').textContent = catLabel;
+            document.getElementById('question-diff-badge').textContent = qObj.d;
+
+            const pct = ((currentIndex + 1) / total) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('question-text').textContent = qObj.q;
+
+            const correctText = qObj.o[qObj.a];
+            const shuffledOptions = shuffleArray(qObj.o);
+
+            const container = document.getElementById('answers-container');
+            container.innerHTML = '';
+
+            shuffledOptions.forEach(optText => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'bg-slate-900/70 hover:bg-indigo-800/80 border-2 border-indigo-500/40 hover:border-yellow-400/70 text-white rounded-2xl p-4 font-bold text-base sm:text-lg transition-all text-center active:scale-95';
+                btn.textContent = optText;
+                btn.onclick = () => selectAnswer(btn, optText, correctText);
+                container.appendChild(btn);
+            });
+
+            const nextBtn = document.getElementById('btn-next');
+            nextBtn.disabled = true;
+            nextBtn.textContent = (currentIndex + 1 === total) ? 'عرض النتيجة 🏁' : 'التالي ⬅️';
+            nextBtn.className = 'w-full sm:w-auto min-w-[200px] bg-slate-700 text-slate-400 py-3.5 px-8 rounded-2xl font-black text-lg transition-all cursor-not-allowed';
+        }
+
+        function selectAnswer(clickedBtn, chosenText, correctText) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            const allBtns = document.getElementById('answers-container').querySelectorAll('button');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                b.classList.remove('hover:bg-indigo-800/80', 'hover:border-yellow-400/70');
+                if (b.textContent === correctText) {
+                    b.classList.add('answer-correct');
+                }
+            });
+
+            if (chosenText === correctText) {
+                score++;
+                updateScoreBadge();
+                playSound('correct');
+            } else {
+                clickedBtn.classList.add('answer-wrong');
+                playSound('wrong');
+            }
+
+            const nextBtn = document.getElementById('btn-next');
+            nextBtn.disabled = false;
+            nextBtn.className = 'w-full sm:w-auto min-w-[200px] gold-btn py-3.5 px-8 rounded-2xl font-black text-lg transition-all cursor-pointer animate-bounce-in';
+        }
+
+        function nextQuestion() {
+            if (!answeredCurrent) return;
+            playSound('click');
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /* ==================== SCREEN 4: RESULTS ==================== */
+        function showResults() {
+            const total = currentQuestions.length;
+            const percent = Math.round((score / total) * 100);
+
+            document.getElementById('result-user-msg').textContent = `يا ${userFirstName} ${userLastName}`;
+            document.getElementById('result-score-text').textContent = `${score} من ${total}`;
+            document.getElementById('result-percent').textContent = `${percent}%`;
+            document.getElementById('result-bar').style.width = `${percent}%`;
+
+            let emoji = '🏆';
+            let title = 'ألف مبروك يا بطل!';
+            let rank = 'بطل خارق 🦸‍♂️';
+
+            if (percent >= 85) {
+                emoji = '🏆';
+                title = 'أداء أسطوري!';
+                rank = 'بطل خارق 🦸‍♂️';
+            } else if (percent >= 60) {
+                emoji = '🌟';
+                title = 'ممتاز جداً!';
+                rank = 'ذكي جداً 🧠';
+            } else {
+                emoji = '💪';
+                title = 'بداية جيدة!';
+                rank = 'حاول مرة أخرى 🔥';
+            }
+
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-rank').textContent = rank;
+
+            switchScreen('screen-result');
+        }
+    </script>
+</body>
+</html>
